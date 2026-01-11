@@ -1,0 +1,54 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "CloudWatchLogs",
+            "Effect": "Allow",
+            "Action": [
+                "logs:CreateLogGroup",
+                "logs:CreateLogStream",
+                "logs:PutLogEvents"
+            ],
+            "Resource": "arn:aws:logs:us-east-1:575108947599:*"
+        },
+        {
+            "Sid": "S3ReadAccess",
+            "Effect": "Allow",
+            "Action": [
+                "s3:GetObject",
+                "s3:ListBucket"
+            ],
+            "Resource": [
+                "arn:aws:s3:::antigravity-smart-inbox-575108947599",
+                "arn:aws:s3:::antigravity-smart-inbox-575108947599/*"
+            ]
+        },
+        {
+            "Sid": "S3WriteAccess",
+            "Effect": "Allow",
+            "Action": [
+                "s3:PutObject",
+                "s3:DeleteObject"
+            ],
+            "Resource": "arn:aws:s3:::antigravity-smart-inbox-575108947599/processed/*"
+        },
+        {
+            "Sid": "SQSSendMessage",
+            "Effect": "Allow",
+            "Action": [
+                "sqs:SendMessage",
+                "sqs:GetQueueUrl"
+            ],
+            "Resource": "arn:aws:sqs:us-east-1:575108947599:smart-inbox-*"
+        },
+        {
+            "Sid": "ComprehendAccess",
+            "Effect": "Allow",
+            "Action": [
+                "comprehend:DetectSentiment",
+                "comprehend:DetectDominantLanguage"
+            ],
+            "Resource": "*"
+        }
+    ]
+}

@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 Smart Inbox - AI Sentiment Analysis</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-card: #12121a;
+            --bg-elevated: #1a1a25;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-pink: #ec4899;
+            --positive: #10b981;
+            --neutral: #f59e0b;
+            --negative: #ef4444;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --border-color: #2a2a3a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(236, 72, 153, 0.1) 0%, transparent 70%);
+            animation: pulse 8s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-top: 2rem;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 10px 40px rgba(59, 130, 246, 0.3);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+
+        .tech-badges {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 0.5rem 1rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: 100px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badge-icon {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .card-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Input Section */
+        .input-card .card-icon {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+        }
+
+        .message-input {
+            width: 100%;
+            min-height: 150px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1rem;
+            resize: none;
+            transition: all 0.3s ease;
+        }
+
+        .message-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .message-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 1rem;
+            margin-top: 1rem;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(59, 130, 246, 0.4);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .analyze-btn.loading .btn-text {
+            display: none;
+        }
+
+        .analyze-btn .spinner {
+            display: none;
+        }
+
+        .analyze-btn.loading .spinner {
+            display: block;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Sample Messages */
+        .sample-messages {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .sample-btn {
+            padding: 0.5rem 0.75rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sample-btn:hover {
+            background: var(--bg-card);
+            border-color: var(--accent-blue);
+            color: var(--text-primary);
+        }
+
+        /* Results Section */
+        .results-card .card-icon {
+            background: linear-gradient(135deg, var(--positive), #34d399);
+        }
+
+        .result-placeholder {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+
+        .result-placeholder-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .result-content {
+            display: none;
+        }
+
+        .result-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sentiment-display {
+            text-align: center;
+            padding: 2rem;
+            background: var(--bg-dark);
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+        }
+
+        .sentiment-emoji {
+            font-size: 4rem;
+            margin-bottom: 0.5rem;
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .sentiment-label {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .sentiment-label.positive { color: var(--positive); }
+        .sentiment-label.neutral { color: var(--neutral); }
+        .sentiment-label.negative { color: var(--negative); }
+
+        .confidence-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-elevated);
+            border-radius: 100px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 100px;
+            transition: width 1s ease;
+        }
+
+        .confidence-fill.positive { background: linear-gradient(90deg, var(--positive), #34d399); }
+        .confidence-fill.neutral { background: linear-gradient(90deg, var(--neutral), #fbbf24); }
+        .confidence-fill.negative { background: linear-gradient(90deg, var(--negative), #f87171); }
+
+        .confidence-text {
+            text-align: center;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Score Breakdown */
+        .score-breakdown {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .score-item {
+            background: var(--bg-dark);
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .score-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        /* Queue Stats */
+        .queue-section {
+            grid-column: 1 / -1;
+        }
+
+        .queue-section .card-icon {
+            background: linear-gradient(135deg, var(--accent-pink), #f472b6);
+        }
+
+        .queue-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 700px) {
+            .queue-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .queue-card {
+            background: var(--bg-dark);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .queue-card.positive { border-color: var(--positive); }
+        .queue-card.neutral { border-color: var(--neutral); }
+        .queue-card.negative { border-color: var(--negative); }
+
+        .queue-card.highlight {
+            animation: highlightPulse 1s ease;
+        }
+
+        @keyframes highlightPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .queue-emoji {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .queue-name {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .queue-count {
+            font-size: 2.5rem;
+            font-weight: 800;
+        }
+
+        .queue-count.positive { color: var(--positive); }
+        .queue-count.neutral { color: var(--neutral); }
+        .queue-count.negative { color: var(--negative); }
+
+        /* Architecture Diagram */
+        .architecture {
+            background: var(--bg-dark);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .flow-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .flow-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: var(--bg-elevated);
+        }
+
+        .flow-icon.active {
+            animation: flowPulse 0.5s ease;
+        }
+
+        @keyframes flowPulse {
+            0%, 100% { box-shadow: none; }
+            50% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.5); }
+        }
+
+        .flow-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .flow-arrow {
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .aws-services {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .aws-service {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Animations for demo */
+        .processing-animation {
+            display: none;
+        }
+
+        .processing-animation.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-gradient"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">🧠</div>
+                <div>
+                    <h1>Smart Inbox</h1>
+                    <p class="subtitle">AI-Powered Sentiment Analysis & Message Routing</p>
+                </div>
+            </div>
+            <div class="tech-badges">
+                <span class="badge">☁️ AWS Serverless</span>
+                <span class="badge">⚡ Lambda</span>
+                <span class="badge">🧠 Comprehend NLP</span>
+                <span class="badge">📦 S3</span>
+                <span class="badge">📬 SQS</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-grid">
+            <!-- Input Card -->
+            <div class="card input-card">
+                <div class="card-header">
+                    <div class="card-icon">✉️</div>
+                    <div>
+                        <div class="card-title">Message Input</div>
+                        <div class="card-subtitle">Enter a message to analyze sentiment</div>
+                    </div>
+                </div>
+                <textarea id="messageInput" class="message-input" placeholder="Type or paste a message here...
+
+Example: 'I am extremely frustrated with your service. The product arrived damaged and customer support has been unhelpful!'"></textarea>
+                <button id="analyzeBtn" class="analyze-btn" onclick="analyzeMessage()">
+                    <span class="btn-text">🚀 Analyze Sentiment</span>
+                    <span class="spinner">⏳</span>
+                </button>
+                <div class="sample-messages">
+                    <button class="sample-btn" onclick="loadSample('positive')">😊 Positive</button>
+                    <button class="sample-btn" onclick="loadSample('neutral')">😐 Neutral</button>
+                    <button class="sample-btn" onclick="loadSample('negative')">😠 Negative</button>
+                </div>
+            </div>
+
+            <!-- Results Card -->
+            <div class="card results-card">
+                <div class="card-header">
+                    <div class="card-icon">📊</div>
+                    <div>
+                        <div class="card-title">Analysis Results</div>
+                        <div class="card-subtitle">Real-time sentiment detection</div>
+                    </div>
+                </div>
+                
+                <div id="resultPlaceholder" class="result-placeholder">
+                    <div class="result-placeholder-icon">🎯</div>
+                    <p>Enter a message and click analyze to see results</p>
+                </div>
+                
+                <div id="resultContent" class="result-content">
+                    <div class="sentiment-display">
+                        <div id="sentimentEmoji" class="sentiment-emoji">😊</div>
+                        <div id="sentimentLabel" class="sentiment-label positive">POSITIVE</div>
+                        <div class="confidence-bar">
+                            <div id="confidenceFill" class="confidence-fill positive" style="width: 0%"></div>
+                        </div>
+                        <div id="confidenceText" class="confidence-text">Confidence: 99.8%</div>
+                    </div>
+                    
+                    <div class="score-breakdown">
+                        <div class="score-item">
+                            <div class="score-label">Positive</div>
+                            <div id="scorePositive" class="score-value" style="color: var(--positive)">0%</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-label">Neutral</div>
+                            <div id="scoreNeutral" class="score-value" style="color: var(--neutral)">0%</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-label">Negative</div>
+                            <div id="scoreNegative" class="score-value" style="color: var(--negative)">0%</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-label">Mixed</div>
+                            <div id="scoreMixed" class="score-value" style="color: var(--text-secondary)">0%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Queue Section -->
+            <div class="card queue-section">
+                <div class="card-header">
+                    <div class="card-icon">📬</div>
+                    <div>
+                        <div class="card-title">Message Routing Queues</div>
+                        <div class="card-subtitle">Messages are automatically routed based on sentiment</div>
+                    </div>
+                </div>
+                
+                <div class="queue-grid">
+                    <div id="queuePositive" class="queue-card positive">
+                        <div class="queue-emoji">😊</div>
+                        <div class="queue-name">Positive Messages</div>
+                        <div id="countPositive" class="queue-count positive">0</div>
+                    </div>
+                    <div id="queueNeutral" class="queue-card neutral">
+                        <div class="queue-emoji">😐</div>
+                        <div class="queue-name">Neutral Messages</div>
+                        <div id="countNeutral" class="queue-count neutral">0</div>
+                    </div>
+                    <div id="queueNegative" class="queue-card negative">
+                        <div class="queue-emoji">😠</div>
+                        <div class="queue-name">Negative Messages</div>
+                        <div id="countNegative" class="queue-count negative">0</div>
+                    </div>
+                </div>
+
+                <!-- Architecture Flow -->
+                <div class="architecture">
+                    <div class="flow-diagram">
+                        <div class="flow-step">
+                            <div id="flowS3" class="flow-icon">📦</div>
+                            <div class="flow-label">S3 Bucket</div>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step">
+                            <div id="flowLambda" class="flow-icon">⚡</div>
+                            <div class="flow-label">Lambda</div>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step">
+                            <div id="flowComprehend" class="flow-icon">🧠</div>
+                            <div class="flow-label">Comprehend</div>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step">
+                            <div id="flowSQS" class="flow-icon">📬</div>
+                            <div class="flow-label">SQS Queue</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Built with AWS Serverless Architecture</p>
+            <div class="aws-services">
+                <span class="aws-service">📦 Amazon S3</span>
+                <span class="aws-service">⚡ AWS Lambda</span>
+                <span class="aws-service">🧠 Amazon Comprehend</span>
+                <span class="aws-service">📬 Amazon SQS</span>
+                <span class="aws-service">🔐 AWS IAM</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Sample messages
+        const sampleMessages = {
+            positive: `Subject: Amazing Product Experience!
+
+Hi Team,
+
+I just wanted to reach out to say how absolutely thrilled I am with my recent purchase! The quality exceeded all my expectations, and the shipping was incredibly fast.
+
+Your customer service team was also fantastic when I had a question - they responded within minutes and were so helpful!
+
+I've already recommended your company to all my friends and family. You've earned a customer for life!
+
+Thank you so much for the wonderful experience!
+
+Best regards,
+Sarah Johnson`,
+            
+            neutral: `Subject: Question About Product Specifications
+
+Hello,
+
+I am interested in purchasing your model X500 laptop and had a few questions before making my decision.
+
+Could you please provide information on the following:
+1. What is the battery life under normal usage?
+2. Is the RAM upgradeable?
+3. Does it come with a warranty?
+
+I would appreciate a response at your earliest convenience.
+
+Thank you,
+Michael Chen`,
+            
+            negative: `Subject: URGENT - Extremely Disappointed with Service
+
+To Whom It May Concern,
+
+I am writing to express my extreme frustration and disappointment with your company. This has been the worst customer experience I have ever had.
+
+I ordered a product two weeks ago, and not only did it arrive damaged, but when I tried to contact your support team, I was put on hold for over an hour! When I finally spoke to someone, they were rude and unhelpful.
+
+I have been a loyal customer for 5 years, but after this terrible experience, I am seriously considering taking my business elsewhere. This is completely unacceptable!
+
+I demand an immediate refund and a formal apology.
+
+Very disappointed,
+Robert Williams`
+        };
+
+        // Queue counts (simulated)
+        let queueCounts = {
+            positive: 1,
+            neutral: 1,
+            negative: 1
+        };
+
+        // Update queue display
+        function updateQueueDisplay() {
+            document.getElementById('countPositive').textContent = queueCounts.positive;
+            document.getElementById('countNeutral').textContent = queueCounts.neutral;
+            document.getElementById('countNegative').textContent = queueCounts.negative;
+        }
+
+        // Load sample message
+        function loadSample(type) {
+            document.getElementById('messageInput').value = sampleMessages[type];
+        }
+
+        // Animate flow diagram
+        function animateFlow(step) {
+            const steps = ['flowS3', 'flowLambda', 'flowComprehend', 'flowSQS'];
+            steps.forEach(s => document.getElementById(s).classList.remove('active'));
+            if (step < steps.length) {
+                document.getElementById(steps[step]).classList.add('active');
+            }
+        }
+
+        // Analyze message
+        async function analyzeMessage() {
+            const message = document.getElementById('messageInput').value.trim();
+            if (!message) {
+                alert('Please enter a message to analyze');
+                return;
+            }
+
+            const btn = document.getElementById('analyzeBtn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            // Hide placeholder, show processing
+            document.getElementById('resultPlaceholder').style.display = 'none';
+            
+            // Animate flow
+            for (let i = 0; i < 4; i++) {
+                await new Promise(r => setTimeout(r, 400));
+                animateFlow(i);
+            }
+
+            // Simulate API call (in real usage, call actual Lambda)
+            await new Promise(r => setTimeout(r, 800));
+
+            // Analyze locally for demo (simulating Comprehend)
+            const result = simulateSentiment(message);
+            
+            // Display results
+            displayResults(result);
+
+            // Update queue
+            updateQueue(result.sentiment);
+
+            btn.classList.remove('loading');
+            btn.disabled = false;
+            
+            // Clear flow animation
+            setTimeout(() => animateFlow(-1), 500);
+        }
+
+        // Simulate sentiment analysis
+        function simulateSentiment(text) {
+            const lowerText = text.toLowerCase();
+            
+            // Keywords for each sentiment
+            const positiveWords = ['love', 'amazing', 'excellent', 'fantastic', 'wonderful', 'great', 'thrilled', 'happy', 'best', 'thank', 'recommend', 'helpful', 'fast', 'exceeded'];
+            const negativeWords = ['frustrated', 'disappointed', 'worst', 'terrible', 'angry', 'demand', 'unacceptable', 'rude', 'unhelpful', 'damaged', 'complaint', 'refund', 'never'];
+            
+            let positiveScore = 0;
+            let negativeScore = 0;
+            
+            positiveWords.forEach(word => {
+                if (lowerText.includes(word)) positiveScore += 0.15;
+            });
+            
+            negativeWords.forEach(word => {
+                if (lowerText.includes(word)) negativeScore += 0.15;
+            });
+            
+            // Normalize and calculate neutral
+            const total = positiveScore + negativeScore + 0.1;
+            let scores = {
+                positive: Math.min(positiveScore / total, 0.99),
+                negative: Math.min(negativeScore / total, 0.99),
+                neutral: 0,
+                mixed: 0.01
+            };
+            
+            // If no strong signals, default to neutral
+            if (positiveScore < 0.2 && negativeScore < 0.2) {
+                scores = { positive: 0.1, negative: 0.05, neutral: 0.84, mixed: 0.01 };
+            }
+            
+            // Normalize
+            const sum = scores.positive + scores.negative + scores.neutral + scores.mixed;
+            scores.positive /= sum;
+            scores.negative /= sum;
+            scores.neutral /= sum;
+            scores.mixed /= sum;
+            
+            // Determine dominant sentiment
+            let sentiment = 'NEUTRAL';
+            let confidence = scores.neutral;
+            
+            if (scores.positive > scores.negative && scores.positive > scores.neutral) {
+                sentiment = 'POSITIVE';
+                confidence = scores.positive;
+            } else if (scores.negative > scores.positive && scores.negative > scores.neutral) {
+                sentiment = 'NEGATIVE';
+                confidence = scores.negative;
+            }
+            
+            return {
+                sentiment,
+                confidence,
+                scores
+            };
+        }
+
+        // Display results
+        function displayResults(result) {
+            const content = document.getElementById('resultContent');
+            content.classList.add('active');
+            
+            const emojis = { POSITIVE: '😊', NEUTRAL: '😐', NEGATIVE: '😠' };
+            const sentimentLower = result.sentiment.toLowerCase();
+            
+            document.getElementById('sentimentEmoji').textContent = emojis[result.sentiment];
+            
+            const label = document.getElementById('sentimentLabel');
+            label.textContent = result.sentiment;
+            label.className = 'sentiment-label ' + sentimentLower;
+            
+            const fill = document.getElementById('confidenceFill');
+            fill.className = 'confidence-fill ' + sentimentLower;
+            setTimeout(() => {
+                fill.style.width = (result.confidence * 100) + '%';
+            }, 100);
+            
+            document.getElementById('confidenceText').textContent = 
+                `Confidence: ${(result.confidence * 100).toFixed(1)}%`;
+            
+            // Update scores
+            document.getElementById('scorePositive').textContent = 
+                (result.scores.positive * 100).toFixed(1) + '%';
+            document.getElementById('scoreNeutral').textContent = 
+                (result.scores.neutral * 100).toFixed(1) + '%';
+            document.getElementById('scoreNegative').textContent = 
+                (result.scores.negative * 100).toFixed(1) + '%';
+            document.getElementById('scoreMixed').textContent = 
+                (result.scores.mixed * 100).toFixed(1) + '%';
+        }
+
+        // Update queue count
+        function updateQueue(sentiment) {
+            const sentimentLower = sentiment.toLowerCase();
+            queueCounts[sentimentLower]++;
+            updateQueueDisplay();
+            
+            // Highlight the queue
+            const queueCard = document.getElementById('queue' + sentiment.charAt(0) + sentiment.slice(1).toLowerCase());
+            queueCard.classList.add('highlight');
+            setTimeout(() => queueCard.classList.remove('highlight'), 1000);
+        }
+
+        // Initialize
+        updateQueueDisplay();
+    </script>
+</body>
+</html>

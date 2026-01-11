@@ -1,0 +1,39 @@
+# Credentials and secrets
+*.csv
+*credentials*
+*secret*
+.env
+.env.*
+
+# AWS config files
+queue_config.json
+role_config.json
+function_config.json
+
+# Lambda package
+lambda_package.zip
+*.zip
+
+# Response files
+response.json
+*response*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.so
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Demo recordings
+*.webp

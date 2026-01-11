@@ -1,0 +1,13 @@
+{
+    "project_name": "serverless-smart-inbox",
+    "aws_profile": "smart-inbox",
+    "aws_region": "us-east-1",
+    "s3_bucket_name": "YOUR-BUCKET-NAME-HERE",
+    "sqs_queues": {
+        "positive": "smart-inbox-positive-messages",
+        "neutral": "smart-inbox-neutral-messages",
+        "negative": "smart-inbox-negative-messages"
+    },
+    "lambda_function_name": "smart-inbox-sentiment-analyzer",
+    "lambda_role_name": "smart-inbox-lambda-role"
+}

@@ -1,0 +1,14 @@
+{
+    "Records": [
+        {
+            "s3": {
+                "bucket": {
+                    "name": "antigravity-smart-inbox-575108947599"
+                },
+                "object": {
+                    "key": "inbox/test_negative.txt"
+                }
+            }
+        }
+    ]
+}
